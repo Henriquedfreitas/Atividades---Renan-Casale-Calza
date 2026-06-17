@@ -107,4 +107,4 @@ if st.button("Iniciar Monitoramento"):
     st.bar_chart(
         df.set_index("Local")["Veículos Detectados"]
     )
-```
+
