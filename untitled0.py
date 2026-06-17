@@ -7,7 +7,6 @@ Original file is located at
     https://colab.research.google.com/drive/1dirXiS81xXIdh2AH5xtk0zoHjnR3Bc0E
 """
 
-```python
 import streamlit as st
 from datetime import datetime
 import pandas as pd
