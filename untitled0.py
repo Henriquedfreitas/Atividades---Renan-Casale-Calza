@@ -1,3 +1,4 @@
+```python
 import streamlit as st
 import pandas as pd
 import random
@@ -5,24 +6,12 @@ import time
 from datetime import datetime
 
 st.set_page_config(
-    page_title="Semáforo Inteligente",
+    page_title="Central IoT - São Paulo",
     page_icon="🚦",
     layout="wide"
 )
 
-st.title("🚦 Sistema de Semáforo Inteligente")
-st.subheader("Monitoramento em Tempo Real - Topologia Tree")
-
-# Inicializa os sensores apenas na primeira execução
-if "sensores" not in st.session_state:
-    st.session_state.sensores = {
-        "Norte": 12,
-        "Sul": 7,
-        "Leste": 18,
-        "Oeste": 4
-    }
-
-# Função para calcular o tempo de verde
+# Função que define o tempo do sinal verde
 def calcular_tempo_verde(veiculos):
     if veiculos >= 15:
         return 20
@@ -31,60 +20,117 @@ def calcular_tempo_verde(veiculos):
     else:
         return 10
 
-# Botão para iniciar/parar monitoramento
-monitorando = st.toggle("Monitoramento Ativo", value=True)
 
-# Espaços reservados para atualização dinâmica
-status_container = st.empty()
-tabela_container = st.empty()
-grafico_container = st.empty()
+# Sensores simulados dos bairros
+if "bairros" not in st.session_state:
+    st.session_state.bairros = {
+        "Santana (Zona Norte)": 12,
+        "Santo Amaro (Zona Sul)": 8,
+        "Tatuapé (Zona Leste)": 18,
+        "Pinheiros (Zona Oeste)": 6
+    }
 
-if monitorando:
 
-    # Simula alteração dos sensores
-    for local in st.session_state.sensores:
+st.title("🚦 Sistema de Semáforo Inteligente")
+st.subheader("Topologia Tree - Cidade de São Paulo")
+
+st.markdown("""
+### Estrutura da Rede
+
+**Central IoT**
+- Zona Norte → Santana
+- Zona Sul → Santo Amaro
+- Zona Leste → Tatuapé
+- Zona Oeste → Pinheiros
+""")
+
+monitoramento = st.toggle(
+    "Monitoramento em Tempo Real",
+    value=True
+)
+
+if monitoramento:
+
+    # Simulação das leituras dos sensores
+    for bairro in st.session_state.bairros:
 
         variacao = random.randint(-3, 3)
 
         novo_valor = (
-            st.session_state.sensores[local]
+            st.session_state.bairros[bairro]
             + variacao
         )
 
-        st.session_state.sensores[local] = max(0, novo_valor)
+        st.session_state.bairros[bairro] = max(
+            0,
+            novo_valor
+        )
 
     dados = []
 
-    for local, veiculos in st.session_state.sensores.items():
+    for bairro, veiculos in st.session_state.bairros.items():
 
-        tempo_verde = calcular_tempo_verde(veiculos)
+        tempo_verde = calcular_tempo_verde(
+            veiculos
+        )
 
         dados.append({
-            "Local": local,
-            "Veículos": veiculos,
-            "Tempo Verde (s)": tempo_verde
+            "Bairro": bairro,
+            "Veículos Detectados": veiculos,
+            "Tempo de Verde (s)": tempo_verde
         })
 
     df = pd.DataFrame(dados)
 
-    status_container.success(
-        f"Última atualização: {datetime.now().strftime('%H:%M:%S')}"
+    st.success(
+        f"Última atualização: "
+        f"{datetime.now().strftime('%H:%M:%S')}"
     )
 
-    tabela_container.dataframe(
+    # Métricas dos bairros
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric(
+            "Total de Veículos",
+            int(df["Veículos Detectados"].sum())
+        )
+
+    with col2:
+        st.metric(
+            "Bairros Monitorados",
+            len(df)
+        )
+
+    st.markdown("## Central de Gerenciamento")
+
+    st.dataframe(
         df,
         use_container_width=True
     )
 
-    grafico_container.bar_chart(
-        df.set_index("Local")["Veículos"]
+    st.markdown("## Fluxo de Veículos por Bairro")
+
+    st.bar_chart(
+        df.set_index("Bairro")[
+            "Veículos Detectados"
+        ]
     )
 
-    # Aguarda 2 segundos
-    time.sleep(2)
+    st.markdown("## Tempo de Verde por Bairro")
 
-    # Atualiza automaticamente
+    st.bar_chart(
+        df.set_index("Bairro")[
+            "Tempo de Verde (s)"
+        ]
+    )
+
+    # Atualização automática
+    time.sleep(2)
     st.rerun()
 
 else:
-    st.warning("Monitoramento pausado.")
+    st.warning(
+        "Monitoramento pausado."
+    )
+```
