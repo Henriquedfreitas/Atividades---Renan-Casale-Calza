@@ -133,4 +133,4 @@ else:
     st.warning(
         "Monitoramento pausado."
     )
-```
+
